@@ -1,4 +1,3 @@
-# bot.py
 import asyncio
 import aiohttp
 import json
@@ -12,11 +11,10 @@ import base64
 import os
 
 # ============================================================
-# НАСТРОЙКИ — заполни свои данные
+# НАСТРОЙКИ — берутся из переменных окружения (GitHub Secrets)
 # ============================================================
-BOT_TOKEN = "8474027289:AAHWYoeqJSBcMZ18piQvmqT2ZwNv3cvlqeo"
-CHAT_ID = "746074069"
-SEND_TIME = "09:00"  # время отправки по МСК
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+CHAT_ID = os.environ.get("CHAT_ID", "")
 # ============================================================
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
@@ -401,14 +399,7 @@ async def send_card():
             else:
                 logging.error(f"❌ Ошибка Telegram: {result}")
 
-def job():
-    asyncio.run(send_card())
-
 if __name__ == "__main__":
-    logging.info(f"🚀 Бот запущен. Отправка каждый день в {SEND_TIME} МСК")
-    logging.info("Тестовая отправка прямо сейчас...")
-    job()  # сразу отправить при запуске для теста
-    schedule.every().day.at(SEND_TIME).do(job)
-    while True:
-        schedule.run_pending()
-        time.sleep(30)
+    logging.info("🚀 Запуск — отправляю карточку...")
+    asyncio.run(send_card())
+    logging.info("✅ Готово!")
